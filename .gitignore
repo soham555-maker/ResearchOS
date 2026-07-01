@@ -1,0 +1,4 @@
+test_pdfs/
+__pycache__/
+venv/
+my_output.txt
