@@ -2,3 +2,9 @@ test_pdfs/
 __pycache__/
 venv/
 my_output.txt
+corpus/pdfs/
+index/
+scratch_pymupdf4llm_output/  # throwaway exploration output, not part of the shipped pipeline
+
+# secrets — never committed; a key that touches a commit is burned
+.env

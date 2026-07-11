@@ -1,0 +1,142 @@
+[
+  {
+    "arxiv_id": "1706.03762",
+    "title": "Attention Is All You Need",
+    "topic_group": "transformer_architecture"
+  },
+  {
+    "arxiv_id": "1810.04805",
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "topic_group": "transformer_architecture"
+  },
+  {
+    "arxiv_id": "1301.3781",
+    "title": "Efficient Estimation of Word Representations in Vector Space",
+    "topic_group": "word_embeddings"
+  },
+  {
+    "arxiv_id": "1607.04606",
+    "title": "Enriching Word Vectors with Subword Information",
+    "topic_group": "word_embeddings"
+  },
+  {
+    "arxiv_id": "1512.03385",
+    "title": "Deep Residual Learning for Image Recognition",
+    "topic_group": "image_classification_cnn"
+  },
+  {
+    "arxiv_id": "1409.1556",
+    "title": "Very Deep Convolutional Networks for Large-Scale Image Recognition",
+    "topic_group": "image_classification_cnn"
+  },
+  {
+    "arxiv_id": "1406.2661",
+    "title": "Generative Adversarial Networks",
+    "topic_group": "generative_models"
+  },
+  {
+    "arxiv_id": "1312.6114",
+    "title": "Auto-Encoding Variational Bayes",
+    "topic_group": "generative_models"
+  },
+  {
+    "arxiv_id": "1409.0473",
+    "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+    "topic_group": "attention_mechanisms"
+  },
+  {
+    "arxiv_id": "1412.6980",
+    "title": "Adam: A Method for Stochastic Optimization",
+    "topic_group": "optimization"
+  },
+  {
+    "arxiv_id": "1503.02531",
+    "title": "Distilling the Knowledge in a Neural Network",
+    "topic_group": "model_compression"
+  },
+  {
+    "arxiv_id": "1607.06450",
+    "title": "Layer Normalization",
+    "topic_group": "training_stability"
+  },
+  {
+    "arxiv_id": "2006.11239",
+    "title": "Denoising Diffusion Probabilistic Models",
+    "topic_group": "diffusion_models"
+  },
+  {
+    "arxiv_id": "2103.00020",
+    "title": "Learning Transferable Visual Models From Natural Language Supervision",
+    "topic_group": "vision_language"
+  },
+  {
+    "arxiv_id": "2005.11401",
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "topic_group": "retrieval_augmented_generation"
+  },
+  {
+    "arxiv_id": "2201.11903",
+    "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+    "topic_group": "llm_reasoning"
+  },
+  {
+    "arxiv_id": "1705.03233",
+    "title": "Benchmark Dataset for Mid-Price Forecasting of Limit Order Book Data with Machine Learning Methods",
+    "topic_group": "limit_order_book_forecasting"
+  },
+  {
+    "arxiv_id": "1808.03668",
+    "title": "DeepLOB: Deep Convolutional Neural Networks for Limit Order Books",
+    "topic_group": "limit_order_book_forecasting"
+  },
+  {
+    "arxiv_id": "1910.00321",
+    "title": "Libra: Fair Order-Matching for Electronic Financial Exchanges",
+    "topic_group": "order_matching_systems"
+  },
+  {
+    "arxiv_id": "1504.07227",
+    "title": "Communication Strategies for Low-Latency Trading",
+    "topic_group": "low_latency_trading"
+  },
+  {
+    "arxiv_id": "2006.08682",
+    "title": "The Importance of Low Latency to Order Book Imbalance Trading Strategies",
+    "topic_group": "low_latency_trading"
+  },
+  {
+    "arxiv_id": "2309.04259",
+    "title": "C++ Design Patterns for Low-latency Applications Including High-frequency Trading",
+    "topic_group": "low_latency_systems_engineering"
+  },
+  {
+    "arxiv_id": "1506.05158",
+    "title": "An Entropy Maximizing Geohash for Distributed Spatiotemporal Database Indexing",
+    "topic_group": "geohash_indexing"
+  },
+  {
+    "arxiv_id": "1803.04292",
+    "title": "Geodabs: Trajectory Indexing Meets Fingerprinting at Scale",
+    "topic_group": "geohash_indexing"
+  },
+  {
+    "arxiv_id": "1906.09466",
+    "title": "On Proximity versus Geo-information Systems",
+    "topic_group": "location_proximity_services"
+  },
+  {
+    "arxiv_id": "1703.07876",
+    "title": "An iBeacon based Proximity and Indoor Localization System",
+    "topic_group": "location_proximity_services"
+  },
+  {
+    "arxiv_id": "2006.12812",
+    "title": "An Efficient Index for Contact Tracing Query in a Large Spatio-Temporal Database",
+    "topic_group": "spatiotemporal_query_indexing"
+  },
+  {
+    "arxiv_id": "2310.06484",
+    "title": "Memory Efficient Location Recommendation through Proximity-Aware Representation",
+    "topic_group": "location_recommendation"
+  }
+]

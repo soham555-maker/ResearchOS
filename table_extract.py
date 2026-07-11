@@ -239,35 +239,35 @@ def strip_caption_rows(rows):
     return rows[first_data - 1:]
 
 
-def _max_alpha_run(row):
-    """Longest run of consecutive letters in any cell of the row."""
-    longest = 0
-    for cell in row:
-        if not cell:
-            continue
-        for run in re.findall(r"[A-Za-z]+", cell):
-            longest = max(longest, len(run))
-    return longest
+# def _max_alpha_run(row):
+#     """Longest run of consecutive letters in any cell of the row."""
+#     longest = 0
+#     for cell in row:
+#         if not cell:
+#             continue
+#         for run in re.findall(r"[A-Za-z]+", cell):
+#             longest = max(longest, len(run))
+#     return longest
 
 
-def blank_caption_header(rows):
-    """
-    If the header row is actually wrapped caption prose, blank it.
+# def blank_caption_header(rows):
+#     """
+#     If the header row is actually wrapped caption prose, blank it.
 
-    In some two-column papers the caption is a long paragraph with no real
-    header row beneath it (CoinTossX Table 4), so the header ends up holding
-    caption fragments like "abulatedmeasurements". A real header cell is a short
-    label; caption prose has a long unbroken run of letters. When the header's
-    longest letter-run exceeds 18 we replace it with blanks, so row_to_sentence
-    falls back to generic "row_name"/"more info" labels instead of embedding
-    caption garbage as column names. Real headers (Model, d_model, MSFT) are
-    short-run and untouched.
-    """
-    if not rows:
-        return rows
-    if _max_alpha_run(rows[0]) > 18:
-        return [[""] * len(rows[0])] + rows[1:]
-    return rows
+#     In some two-column papers the caption is a long paragraph with no real
+#     header row beneath it (CoinTossX Table 4), so the header ends up holding
+#     caption fragments like "abulatedmeasurements". A real header cell is a short
+#     label; caption prose has a long unbroken run of letters. When the header's
+#     longest letter-run exceeds 18 we replace it with blanks, so row_to_sentence
+#     falls back to generic "row_name"/"more info" labels instead of embedding
+#     caption garbage as column names. Real headers (Model, d_model, MSFT) are
+#     short-run and untouched.
+#     """
+#     if not rows:
+#         return rows
+#     if _max_alpha_run(rows[0]) > 18:
+#         return [[""] * len(rows[0])] + rows[1:]
+#     return rows
 
 
 def _fold_cell_subscripts(cell):
@@ -309,7 +309,7 @@ def _clean_rows(rows):
     rows = strip_caption_rows(rows)
     rows = merge_sparse_header(rows)
     rows = drop_prose_rows(rows)
-    rows = blank_caption_header(rows)
+    # rows = blank_caption_header(rows)
     return rows
 
 

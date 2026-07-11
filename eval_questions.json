@@ -1,0 +1,146 @@
+[
+  {
+    "question": "What BLEU score did the Transformer achieve on the WMT 2014 English-to-German translation task?",
+    "expected_paper_ids": ["1706.03762"],
+    "kind": "table",
+    "note": "Answer lives in the Transformer results table (Table 2)"
+  },
+  {
+    "question": "How does BERT's masked language model pre-training objective work?",
+    "expected_paper_ids": ["1810.04805"],
+    "kind": "text",
+    "note": "Same-topic pair with 1706.03762 — must pick BERT, not Transformer"
+  },
+  {
+    "question": "How do residual connections help train very deep networks?",
+    "expected_paper_ids": ["1512.03385"],
+    "kind": "text",
+    "note": "Same-topic pair with VGG"
+  },
+  {
+    "question": "What error rates did ResNet models achieve on ImageNet classification?",
+    "expected_paper_ids": ["1512.03385"],
+    "kind": "table",
+    "note": "Table-targeted: ResNet ImageNet results tables"
+  },
+  {
+    "question": "What size convolutional filters does VGG use throughout the network and why?",
+    "expected_paper_ids": ["1409.1556"],
+    "kind": "text",
+    "note": "3x3 filters discussion; same-topic pair with ResNet"
+  },
+  {
+    "question": "What is the difference between the skip-gram and CBOW architectures for learning word vectors?",
+    "expected_paper_ids": ["1301.3781"],
+    "kind": "text",
+    "note": "word2vec; same-topic pair with fastText"
+  },
+  {
+    "question": "How does using character n-grams and subword information improve word vector representations?",
+    "expected_paper_ids": ["1607.04606"],
+    "kind": "text",
+    "note": "fastText; must beat word2vec for this one"
+  },
+  {
+    "question": "What is the minimax game played between the generator and the discriminator?",
+    "expected_paper_ids": ["1406.2661"],
+    "kind": "text",
+    "note": "GAN objective; same-topic pair with VAE"
+  },
+  {
+    "question": "What is the reparameterization trick and why is it needed to train variational autoencoders?",
+    "expected_paper_ids": ["1312.6114"],
+    "kind": "text",
+    "note": "VAE; same-topic pair with GAN"
+  },
+  {
+    "question": "How does the decoder learn to align target words with relevant source words in neural machine translation?",
+    "expected_paper_ids": ["1409.0473"],
+    "kind": "text",
+    "note": "Bahdanau attention — topically adjacent to Transformer/BERT, a real confusion risk"
+  },
+  {
+    "question": "How does the Adam optimizer use estimates of the first and second moments of the gradients?",
+    "expected_paper_ids": ["1412.6980"],
+    "kind": "text",
+    "note": "Singleton topic"
+  },
+  {
+    "question": "How is a softmax temperature used when transferring knowledge from a large teacher model to a small student?",
+    "expected_paper_ids": ["1503.02531"],
+    "kind": "text",
+    "note": "Distillation singleton"
+  },
+  {
+    "question": "How does layer normalization differ from batch normalization?",
+    "expected_paper_ids": ["1607.06450"],
+    "kind": "text",
+    "note": "Singleton"
+  },
+  {
+    "question": "How do denoising diffusion models generate samples by reversing a gradual noising process?",
+    "expected_paper_ids": ["2006.11239"],
+    "kind": "text",
+    "note": "DDPM singleton"
+  },
+  {
+    "question": "How does CLIP use contrastive learning on image-text pairs for zero-shot transfer?",
+    "expected_paper_ids": ["2103.00020"],
+    "kind": "text",
+    "note": "Biggest paper in the corpus (206 chunks)"
+  },
+  {
+    "question": "What is chain-of-thought prompting and why does it improve reasoning in large language models?",
+    "expected_paper_ids": ["2201.11903"],
+    "kind": "text",
+    "note": "CoT singleton"
+  },
+  {
+    "question": "Which machine learning methods were benchmarked for predicting mid-price movements from limit order book data?",
+    "expected_paper_ids": ["1705.03233", "1808.03668"],
+    "kind": "table",
+    "note": "Same-topic LOB pair — either paper is a correct source; results tables likely relevant"
+  },
+  {
+    "question": "Why does low latency matter for trading strategies based on order book imbalance?",
+    "expected_paper_ids": ["2006.08682", "1504.07227"],
+    "kind": "text",
+    "note": "Low-latency-trading pair"
+  },
+  {
+    "question": "Which C++ design patterns reduce latency in high-frequency trading systems?",
+    "expected_paper_ids": ["2309.04259"],
+    "kind": "text",
+    "note": "Systems-engineering singleton"
+  },
+  {
+    "question": "How can geohash cell boundaries be chosen to maximize entropy for spatial database indexing?",
+    "expected_paper_ids": ["1506.05158"],
+    "kind": "text",
+    "note": "Geohash pair with 1803.04292 — must pick the entropy one"
+  },
+  {
+    "question": "How does an iBeacon-based system estimate a user's indoor position?",
+    "expected_paper_ids": ["1703.07876"],
+    "kind": "text",
+    "note": "Proximity pair with 1906.09466"
+  },
+  {
+    "question": "What is the best recipe and starter maintenance schedule for sourdough bread?",
+    "expected_paper_ids": [],
+    "kind": "out_of_corpus",
+    "note": "Nothing remotely related — must trip low_confidence"
+  },
+  {
+    "question": "How does the Raft consensus algorithm elect a leader after a node failure?",
+    "expected_paper_ids": [],
+    "kind": "out_of_corpus",
+    "note": "CS-adjacent but absent from the corpus — the harder out-of-corpus case"
+  },
+  {
+    "question": "What are the symptoms of vitamin D deficiency in adults?",
+    "expected_paper_ids": [],
+    "kind": "out_of_corpus",
+    "note": "Different domain entirely"
+  }
+]
