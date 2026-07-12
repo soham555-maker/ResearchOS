@@ -1,10 +1,16 @@
+# Patterns below are written to match regardless of nesting depth (backend/
+# holds all of these now) — a pattern with an internal slash like
+# "corpus/pdfs/" is gitignore-anchored to the .gitignore's own directory and
+# would silently stop matching once nested; "**/" prefixes avoid that trap.
 test_pdfs/
 __pycache__/
 venv/
+*.egg-info/
 my_output.txt
-corpus/pdfs/
+**/corpus/pdfs/
 index/
 scratch_pymupdf4llm_output/  # throwaway exploration output, not part of the shipped pipeline
 
 # secrets — never committed; a key that touches a commit is burned
 .env
+attention_extracted.txt
