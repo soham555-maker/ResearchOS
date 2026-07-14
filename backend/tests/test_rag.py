@@ -14,7 +14,7 @@ Run:  python test_rag.py
 from engine.rag import (GenerationConfig, SYSTEM_PROMPT, LOW_CONFIDENCE_ADDENDUM,
                  build_prompt, trim_to_budget, estimate_tokens,
                  parse_citations, resolve_citations, format_block,
-                 merge_extra_chunks)
+                 merge_extra_chunks, rewrite_query)
 
 
 def fake_hit(score, paper_id, text, content_type="text", page=4):
@@ -235,6 +235,77 @@ def check_citation_resolution():
           "via block order — Day 1-2 page provenance paying off")
 
 
+class FakeGroqClient:
+    """Deterministic stand-in for the groq.Groq client's one method
+    rewrite_query touches: chat.completions.create(...). Either returns a
+    fixed rewritten string or raises, depending on what the test needs —
+    no network, no real Groq import required for the raising case either
+    (a plain Exception subclass stands in for groq.GroqError, since
+    rewrite_query only needs `except GroqError` to catch it, not the real
+    class identity)."""
+
+    def __init__(self, rewritten=None, raises=None):
+        self.rewritten = rewritten
+        self.raises = raises
+        self.calls = []
+        self.chat = self
+        self.completions = self
+
+    def create(self, model, messages, temperature, max_tokens):
+        self.calls.append({"model": model, "messages": messages,
+                           "temperature": temperature, "max_tokens": max_tokens})
+        if self.raises:
+            raise self.raises
+        message = type("M", (), {"content": self.rewritten})()
+        choice = type("C", (), {"message": message})()
+        return type("R", (), {"choices": [choice]})()
+
+
+def check_rewrite_query_skips_without_history():
+    print("\n[7] REWRITE_QUERY — NO HISTORY")
+    print("=" * 72)
+    # client=None on purpose: if rewrite_query touched it with no history,
+    # this would crash instead of silently passing — that's the point.
+    result = rewrite_query("What is a transformer?", history=None, client=None)
+    assert result == "What is a transformer?"
+    result = rewrite_query("What is a transformer?", history=[], client=None)
+    assert result == "What is a transformer?"
+    print("  [PASS] empty/missing history returns the question unchanged, "
+          "client never touched")
+
+
+def check_rewrite_query_resolves_with_history():
+    print("\n[8] REWRITE_QUERY — RESOLVES A FOLLOW-UP")
+    print("=" * 72)
+    history = [
+        {"role": "user", "content": "What BLEU score did the Transformer get?"},
+        {"role": "assistant", "content": "28.4 on EN-DE [1]"},
+    ]
+    client = FakeGroqClient(rewritten="Explain the importance of Attention Is All You Need")
+    result = rewrite_query("explain the importance of this paper", history, client)
+    assert result == "Explain the importance of Attention Is All You Need"
+    assert len(client.calls) == 1
+    assert client.calls[0]["model"] == GenerationConfig().scratch_model
+    assert client.calls[0]["temperature"] == 0.0
+    print(f"  [PASS] rewrote using scratch_model at temperature=0.0: "
+          f"'{result}'")
+
+
+def check_rewrite_query_falls_back_on_api_error():
+    print("\n[9] REWRITE_QUERY — FALLS BACK ON API FAILURE")
+    print("=" * 72)
+    # pyrefly: ignore [missing-import]
+    from groq import GroqError
+
+    history = [{"role": "user", "content": "hi"},
+               {"role": "assistant", "content": "hello"}]
+    client = FakeGroqClient(raises=GroqError("rate limited"))
+    result = rewrite_query("this paper's importance?", history, client)
+    assert result == "this paper's importance?"
+    print("  [PASS] a Groq API failure falls back to the original question "
+          "instead of raising")
+
+
 def check_token_estimator():
     print("\n[6] TOKEN ESTIMATOR SANITY")
     print("=" * 72)
@@ -255,6 +326,9 @@ def main():
     check_low_confidence_variant()
     check_citation_parsing()
     check_citation_resolution()
+    check_rewrite_query_skips_without_history()
+    check_rewrite_query_resolves_with_history()
+    check_rewrite_query_falls_back_on_api_error()
     check_token_estimator()
     print("\n" + "=" * 72)
     print("All rag-layer checks passed (no API call was made).")

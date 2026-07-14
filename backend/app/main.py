@@ -48,7 +48,7 @@ from engine.documents import (ASSET_BUCKET, MAX_UPLOAD_BYTES, clean_storage_pref
                               hybrid_search, ingest_upload, new_document_id,
                               persist_visual_assets)
 from engine.ingest import IngestionPipeline
-from engine.rag import GenerationConfig, answer, make_client
+from engine.rag import GenerationConfig, answer, make_client, rewrite_query
 from engine.reranker import Reranker
 from engine.retrieval import load_default_retriever
 
@@ -298,12 +298,26 @@ def chat(
 
     history = _load_recency_window(supabase, conversation_id, config)
 
+    # Retrieval only ever embeds/searches on the literal text handed to it —
+    # it has no access to `history` the way generation does (build_prompt
+    # inserts history as real chat turns; retrieval never sees it). A
+    # follow-up like "explain the importance of this paper" would otherwise
+    # get searched on that literal string, with no signal about which paper
+    # "this" refers to. rewrite_query() resolves that BEFORE either
+    # retrieval call below runs, using the same history generation already
+    # gets — skips the LLM call entirely on a conversation's first message
+    # (no history to resolve against). body.question itself is left
+    # untouched: it's still what's shown to the model, stored in messages,
+    # and used for the conversation title.
+    retrieval_query = rewrite_query(body.question, history,
+                                    request.app.state.groq_client, config)
+
     # Retrieval happens HERE, not inside answer(), so a corpus figure/formula's
     # image_path can be resolved to a signed image_url BEFORE generation —
     # same treatment extra_chunks (uploads) get below. Without this, only
     # upload-side figures would ever reach the vision model; corpus figures
     # would be retrieved and cited but never actually SEEN by the model.
-    retrieval_result = request.app.state.retriever.retrieve(body.question)
+    retrieval_result = request.app.state.retriever.retrieve(retrieval_query)
     _resolve_image_urls(supabase, retrieval_result["chunks"])
 
     # Only pays the extra DB read (+ a second query embedding) when this
@@ -312,8 +326,8 @@ def chat(
     extra_chunks = []
     user_chunks = _fetch_user_document_chunks(supabase, user_id)
     if user_chunks:
-        query_vec = request.app.state.retriever.embed_query(body.question)
-        extra_chunks = hybrid_search(body.question, query_vec, user_chunks,
+        query_vec = request.app.state.retriever.embed_query(retrieval_query)
+        extra_chunks = hybrid_search(retrieval_query, query_vec, user_chunks,
                                      reranker=request.app.state.reranker)
         _resolve_image_urls(supabase, extra_chunks)
 

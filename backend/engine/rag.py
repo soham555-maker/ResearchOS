@@ -290,7 +290,7 @@ def make_client():
     return Groq()
 
 
-def call_llm(messages, config, client, model=None):
+def call_llm(messages, config, client, model=None, temperature=None, max_tokens=None):
     """
     One chat-completions call with polite 429 handling: exponential backoff
     (2s, 4s), a bounded number of retries, then a clean failure. A 429 is the
@@ -299,20 +299,24 @@ def call_llm(messages, config, client, model=None):
     immediately: retrying won't fix those and would just hide them.
 
     model overrides config.model — answer() passes the vision model when the
-    prompt carries images.
+    prompt carries images. temperature/max_tokens override config's the same
+    way — rewrite_query() wants deterministic, short output, not the answer's
+    own generation settings.
     """
     # pyrefly: ignore [missing-import]
     from groq import RateLimitError
 
     model = model or config.model
+    temperature = config.temperature if temperature is None else temperature
+    max_tokens = config.max_tokens if max_tokens is None else max_tokens
     attempt = 0
     while True:
         try:
             return client.chat.completions.create(
                 model=model,
                 messages=messages,
-                temperature=config.temperature,
-                max_tokens=config.max_tokens,
+                temperature=temperature,
+                max_tokens=max_tokens,
             )
         except RateLimitError:
             if attempt >= config.max_retries:
@@ -322,6 +326,68 @@ def call_llm(messages, config, client, model=None):
                   f"retry {attempt + 1}/{config.max_retries})")
             time.sleep(delay)
             attempt += 1
+
+
+REWRITE_SYSTEM_PROMPT = (
+    "Rewrite the user's latest message as a standalone question that makes "
+    "sense with no prior context, using the conversation history to resolve "
+    "any pronouns or implicit references (\"this paper\", \"it\", \"that "
+    "algorithm\", etc). If the message is already standalone, return it "
+    "unchanged. Output ONLY the rewritten question — no preamble, no quotes, "
+    "no explanation."
+)
+
+
+def rewrite_query(question, history, client, config=None):
+    """
+    Resolve conversational references BEFORE retrieval runs, not after.
+
+    Retrieval only ever embeds/searches on `question` itself — it has no
+    access to `history` the way build_prompt's generation step does (history
+    is loaded straight from the messages table and inserted as real chat
+    turns; retrieval never sees any of it, see retrieval.py's Retriever.
+    retrieve()). So a follow-up like "explain the importance of this paper"
+    gets searched on that literal text, with zero signal about which paper
+    "this" refers to — an observed failure: the corpus match came from an
+    unrelated paper, and the model correctly refused rather than hallucinate
+    from it, but the refusal was only necessary because retrieval was blind
+    to a reference generation already understood from history.
+
+    Skips the LLM call entirely when there's no history — a conversation's
+    first message can't contain a dangling reference, so the common case
+    (a fresh, standalone question) pays nothing extra.
+
+    Uses config.scratch_model, not config.model: this is a narrow rewriting
+    task, not the answer itself, so it doesn't need the larger model's
+    reasoning quality, and it sits on the request's critical path before
+    generation even starts.
+
+    Falls back to the original `question` on any Groq API failure (rate
+    limit, timeout, transient error) rather than failing the whole request —
+    this step is a retrieval-quality improvement, not a correctness
+    requirement; degrading to today's already-correct behavior beats a hard
+    500 over an optional preprocessing step.
+    """
+    if not history:
+        return question
+
+    # pyrefly: ignore [missing-import]
+    from groq import GroqError
+
+    config = config or GenerationConfig()
+    transcript = "\n".join(f"{turn['role']}: {turn['content']}" for turn in history)
+    messages = [
+        {"role": "system", "content": REWRITE_SYSTEM_PROMPT},
+        {"role": "user", "content":
+            f"Conversation history:\n{transcript}\n\nLatest message: {question}"},
+    ]
+    try:
+        response = call_llm(messages, config, client, model=config.scratch_model,
+                             temperature=0.0, max_tokens=120)
+        rewritten = (response.choices[0].message.content or "").strip()
+        return rewritten or question
+    except GroqError:
+        return question
 
 
 def merge_extra_chunks(retrieval_result, extra_chunks):
@@ -384,12 +450,17 @@ def answer(question, retriever, client=None, config=None, history=None,
     already gets — otherwise only upload-side figures would ever reach the
     vision model, not corpus ones. rag.py still never touches Storage itself;
     it just accepts chunks that may already carry a resolved image_url.
+    When retrieval_result is NOT given, this function rewrites the query
+    against `history` (see rewrite_query()) before retrieving — a caller
+    that pre-computes retrieval_result (api.py) owns that step itself
+    instead, since it needs the rewritten query for upload search too.
     """
     config = config or GenerationConfig()
     client = client or make_client()
 
     if retrieval_result is None:
-        retrieval_result = retriever.retrieve(question)
+        retrieval_query = rewrite_query(question, history, client, config)
+        retrieval_result = retriever.retrieve(retrieval_query)
     retrieval_result = merge_extra_chunks(retrieval_result, extra_chunks)
 
     messages, used_chunks, dropped = build_prompt(question, retrieval_result,
