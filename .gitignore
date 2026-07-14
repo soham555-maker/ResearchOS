@@ -8,9 +8,16 @@ venv/
 *.egg-info/
 my_output.txt
 **/corpus/pdfs/
-index/
 scratch_pymupdf4llm_output/  # throwaway exploration output, not part of the shipped pipeline
+
+# backend/index/ is DELIBERATELY tracked, not ignored: it's a build artifact
+# (~6MB) Cloud Build needs to see when building the Docker image from this
+# git repo. Rebuild + recommit it (scripts/build_index.py) whenever the
+# corpus or ingestion pipeline changes — a stale index deploys silently
+# otherwise. See docs/planning/deployment.md's "handling the FAISS index"
+# section for the reasoning and the "what if it gets big" upgrade path.
 
 # secrets — never committed; a key that touches a commit is burned
 .env
+**/env-vars.yaml
 attention_extracted.txt

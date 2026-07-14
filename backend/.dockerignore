@@ -1,0 +1,36 @@
+# Secrets — never let these into a build context, let alone an image layer.
+.env
+.env.*
+!.env.example
+env-vars.yaml
+
+# Local virtual environment — irrelevant inside the container, we install
+# fresh from requirements.txt.
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Dev-only / not read by the running API (see Dockerfile's own comment for
+# the full "why" — this list matches what's NOT COPYd there).
+tests/
+scripts/
+legacy/
+corpus/
+test_pdfs/
+
+# corpus_manifest.json / eval_questions.json are only read by scripts/ (dev
+# tools), not by app/main.py's runtime import chain.
+corpus_manifest.json
+eval_questions.json
+
+# Editable-install artifacts from local dev (pip install -e .) — meaningless
+# inside the container, which gets a fresh, non-editable install.
+build/
+*.egg-info
+
+.git/
+.gitignore
+Dockerfile
+.dockerignore
+README.md
